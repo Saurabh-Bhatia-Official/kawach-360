@@ -1,0 +1,27 @@
+name: emergency_contact_system
+description: Standalone Emergency Contact Management System supporting mobile, web, and desktop.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.6.0
+  intl: ^0.20.3
+  path_provider: ^2.1.6
+  provider: ^6.1.5+1
+  url_launcher: ^6.3.2
+  web: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/

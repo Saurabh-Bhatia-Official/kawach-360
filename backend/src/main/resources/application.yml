@@ -1,0 +1,45 @@
+server:
+  port: ${SERVER_PORT:8080}
+  address: ${SERVER_ADDRESS:127.0.0.1}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+spring:
+  application:
+    name: kawach-360
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:sqlite}
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+
+ecms:
+  cors:
+    allowed-origins: ${ECMS_CORS_ORIGINS:http://localhost:3000,http://127.0.0.1:3000,http://localhost:8080,http://127.0.0.1:8080}
+  security:
+    api-key: ${ECMS_API_KEY:}
+    enforce-api-key: ${ECMS_ENFORCE_API_KEY:false}
+  backup:
+    directory: ${ECMS_BACKUP_DIR:../database/backup}
+  database:
+    mode: ${SPRING_PROFILES_ACTIVE:sqlite}
+
+logging:
+  level:
+    root: INFO
+    com.ecms: INFO

@@ -1,0 +1,9 @@
+{
+  "name": "Kawach 360",
+  "short_name": "Kawach 360",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#F4F6F9",
+  "theme_color": "#0F2942",
+  "description": "Kawach 360 — Standalone localhost Emergency Contact Management System"
+}

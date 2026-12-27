@@ -1,0 +1,45 @@
+# Environment & secrets
+.env
+*.local
+*.pem
+*.key
+
+# Database backups & local sqlite files
+database/backup/*.json
+database/backup/*.sql
+database/backup/*.dump
+*.db
+*.sqlite
+*.sqlite3
+
+# Backend (Maven / Java)
+backend/target/
+*.class
+*.jar
+*.war
+.mvn/wrapper/maven-wrapper.jar
+
+# Frontend (Flutter / Dart)
+frontend/.dart_tool/
+frontend/.packages
+frontend/.pub-cache/
+frontend/.pub/
+frontend/build/
+frontend/.flutter-plugins
+frontend/.flutter-plugins-dependencies
+frontend/coverage/
+frontend/windows/flutter/ephemeral/
+frontend/linux/flutter/ephemeral/
+frontend/macos/Flutter/ephemeral/
+frontend/ios/Pods/
+frontend/ios/.symlinks/
+frontend/android/.gradle/
+frontend/android/local.properties
+
+# IDE / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
