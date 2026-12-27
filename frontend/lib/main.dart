@@ -9,6 +9,7 @@ import 'screens/dashboard_screen.dart';
 import 'screens/group_call_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/splash_screen.dart';
 import 'state/app_state.dart';
 import 'theme/app_theme.dart';
 
@@ -19,8 +20,9 @@ void main() {
 
 class EcmsApp extends StatelessWidget {
   final AppState? appState;
+  final bool showSplash;
 
-  const EcmsApp({super.key, this.appState});
+  const EcmsApp({super.key, this.appState, this.showSplash = true});
 
   @override
   Widget build(BuildContext context) {
@@ -40,13 +42,49 @@ class EcmsApp extends StatelessWidget {
             theme: AppTheme.light(),
             darkTheme: AppTheme.dark(),
             themeMode: state.themeMode,
-            home: (!state.isUnlocked && state.loginEnabled)
-                ? const LoginScreen()
-                : const MainShell(),
+            home: _AppEntryGate(
+              showSplash: showSplash && appState == null,
+              state: state,
+            ),
           );
         },
       ),
     );
+  }
+}
+
+class _AppEntryGate extends StatefulWidget {
+  final bool showSplash;
+  final AppState state;
+
+  const _AppEntryGate({required this.showSplash, required this.state});
+
+  @override
+  State<_AppEntryGate> createState() => _AppEntryGateState();
+}
+
+class _AppEntryGateState extends State<_AppEntryGate> {
+  late bool _splashDone = !widget.showSplash;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.showSplash) {
+      Future<void>.delayed(const Duration(milliseconds: 850), () {
+        if (mounted) setState(() => _splashDone = true);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_splashDone) {
+      return const SplashScreen();
+    }
+    if (!widget.state.isUnlocked && widget.state.loginEnabled) {
+      return const LoginScreen();
+    }
+    return const MainShell();
   }
 }
 
@@ -153,11 +191,21 @@ class _MainShellState extends State<MainShell> {
       appBar: useRail
           ? null
           : AppBar(
-              title: const Row(
+              title: Row(
                 children: [
-                  Icon(Icons.shield_rounded, size: 22),
-                  SizedBox(width: 8),
-                  Text('Kawach 360'),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: Image.asset(
+                      'assets/kawach_360_icon.png',
+                      width: 28,
+                      height: 28,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) =>
+                          const Icon(Icons.shield_rounded, size: 22),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text('Kawach 360'),
                 ],
               ),
               actions: [
@@ -193,15 +241,25 @@ class _MainShellState extends State<MainShell> {
                       child: Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.all(8),
+                            width: 40,
+                            height: 40,
+                            padding: const EdgeInsets.all(2),
                             decoration: BoxDecoration(
-                              color: AppTheme.primaryNavy,
-                              borderRadius: BorderRadius.circular(10),
-                            ),
-                            child: const Icon(
-                              Icons.shield_rounded,
                               color: Colors.white,
-                              size: 20,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(color: AppTheme.borderLight),
+                            ),
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(8),
+                              child: Image.asset(
+                                'assets/kawach_360_icon.png',
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.shield_rounded,
+                                  color: AppTheme.primaryNavy,
+                                  size: 20,
+                                ),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 10),

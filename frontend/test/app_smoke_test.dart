@@ -1,5 +1,6 @@
 import 'package:emergency_contact_system/main.dart';
 import 'package:emergency_contact_system/models/models.dart';
+import 'package:emergency_contact_system/screens/splash_screen.dart';
 import 'package:emergency_contact_system/services/local_store.dart';
 import 'package:emergency_contact_system/state/app_state.dart';
 import 'package:flutter/material.dart';
@@ -69,5 +70,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Total Saved Contacts'), findsOneWidget);
+  });
+
+  testWidgets('renders splash screen with Kawach 360 logo asset', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: SplashScreen()));
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 }

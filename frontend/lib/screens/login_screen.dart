@@ -41,19 +41,20 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryNavy.withValues(alpha: 0.1),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.shield_rounded,
-                        size: 36,
-                        color: AppTheme.primaryNavy,
+                    SizedBox(
+                      width: 150,
+                      height: 150,
+                      child: Image.asset(
+                        'assets/kawach_360_logo.png',
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.shield_rounded,
+                          size: 64,
+                          color: AppTheme.primaryNavy,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
                     Text(
                       'Kawach 360',
                       style: Theme.of(context)
