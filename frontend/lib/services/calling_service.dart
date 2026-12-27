@@ -214,4 +214,91 @@ class CallingService {
       );
     }
   }
+
+  /// Builds a platform-correct native Group SMS URI pre-filled with all group
+  /// phone numbers and an emergency message body.
+  String buildGroupSmsUri({
+    required List<String> phoneNumbers,
+    required String body,
+    required String platform,
+  }) {
+    final cleaned = phoneNumbers
+        .map(PhoneValidator.toDialable)
+        .where((n) => n.isNotEmpty)
+        .toList();
+    final recipients = cleaned.join(',');
+    final encodedBody = Uri.encodeComponent(body);
+    if (platform.toUpperCase() == 'IOS') {
+      return 'sms:/open?addresses=$recipients&body=$encodedBody';
+    }
+    return 'sms:$recipients?body=$encodedBody';
+  }
+
+  /// Copies the group SMS text to clipboard and opens the native SMS composer
+  /// pre-filled with all numbers in the group so the user can send in one tap.
+  Future<CallLaunchResult> launchGroupSms({
+    required List<String> phoneNumbers,
+    required String body,
+    required String platform,
+  }) async {
+    await Clipboard.setData(ClipboardData(text: body));
+    if (phoneNumbers.isEmpty) {
+      return const CallLaunchResult(
+        launched: false,
+        status: 'FAILED',
+        message: 'Add contacts to this group before sending a group SMS.',
+      );
+    }
+
+    final uriString = buildGroupSmsUri(
+      phoneNumbers: phoneNumbers,
+      body: body,
+      platform: platform,
+    );
+    final uri = Uri.tryParse(uriString);
+    if (uri == null) {
+      return const CallLaunchResult(
+        launched: false,
+        status: 'FAILED',
+        message: 'Could not build SMS URI. Message copied to clipboard.',
+      );
+    }
+
+    try {
+      final supported = await canLaunchUrl(uri);
+      if (!supported) {
+        return const CallLaunchResult(
+          launched: false,
+          status: 'UNSUPPORTED',
+          message:
+              'No SMS app available on this device. Group message & numbers copied to clipboard.',
+        );
+      }
+      final didLaunch = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (didLaunch) {
+        return CallLaunchResult(
+          launched: true,
+          status: 'HANDED_OFF',
+          message:
+              'Opened SMS composer for ${phoneNumbers.length} recipient(s). Review and tap Send.',
+        );
+      }
+      return const CallLaunchResult(
+        launched: false,
+        status: 'FAILED',
+        message:
+            'Could not open SMS composer. Group message copied to clipboard.',
+      );
+    } catch (_) {
+      return const CallLaunchResult(
+        launched: false,
+        status: 'UNSUPPORTED',
+        message:
+            'SMS launch unavailable here. Group message copied to clipboard.',
+      );
+    }
+  }
 }

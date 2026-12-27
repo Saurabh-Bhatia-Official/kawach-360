@@ -991,6 +991,79 @@ class AppState extends ChangeNotifier {
     );
   }
 
+  /// Opens the native SMS composer pre-filled with every contact number in the
+  /// group and an emergency alert message (including the conference link if set).
+  Future<CallOutcome> sendGroupSms(
+    ContactCategory category,
+    List<Contact> members,
+  ) async {
+    final platform = currentPlatformCode;
+    final phoneNumbers = members.map((c) => c.phoneNumber).toList();
+    final confLink = (category.conferenceLink ?? '').trim();
+    final body = confLink.isNotEmpty
+        ? 'EMERGENCY (${category.name}) — Kawach 360. Please contact me immediately or join the group call bridge: $confLink'
+        : 'EMERGENCY (${category.name}) — Kawach 360. Please contact me immediately.';
+
+    final launchResult = await callingService.launchGroupSms(
+      phoneNumbers: phoneNumbers,
+      body: body,
+      platform: platform,
+    );
+
+    final label = '${category.name} (Group SMS)';
+    final notes =
+        'Group SMS to ${members.length} recipient(s) • ${launchResult.message}';
+    int? historyId;
+
+    if (backendOnline && members.isNotEmpty) {
+      try {
+        final logged = await api.recordCallHistory(
+          contactName: label,
+          phoneNumber: members.first.phoneNumber,
+          platform: platform,
+          callingMethod: 'MANUAL_COPY',
+          callStatus: launchResult.status,
+          notes: notes,
+        );
+        historyId = logged.id;
+      } catch (_) {}
+      await refreshAll();
+    } else {
+      historyId = _nextLocalCallId++;
+      callHistory = [
+        CallHistoryEntry(
+          id: historyId,
+          contactName: label,
+          phoneNumber: '${members.length} recipients',
+          calledAt: DateTime.now(),
+          platform: platform,
+          callingMethod: 'MANUAL_COPY',
+          callStatus: launchResult.status,
+          notes: notes,
+        ),
+        ...callHistory,
+      ];
+      _recomputeLocalDashboard();
+      await _persistToLocalDatabase();
+      notifyListeners();
+    }
+
+    return CallOutcome(
+      callHistoryId: historyId,
+      phoneNumber: '${members.length} recipients',
+      contactName: label,
+      platform: platform,
+      callingMethod: 'GROUP_SMS',
+      callStatus: launchResult.status,
+      message: launchResult.message,
+      dialUri: callingService.buildGroupSmsUri(
+        phoneNumbers: phoneNumbers,
+        body: body,
+        platform: platform,
+      ),
+    );
+  }
+
   Future<void> updateCallStatus(int id, String status, {String? notes}) async {
     if (backendOnline) {
       await api.updateCallStatus(id, status, notes);

@@ -51,6 +51,7 @@ void main() {
     expect(find.text('Medical'), findsNothing);
     expect(find.text('Police & Security'), findsNothing);
     expect(find.text('Call Family at Once'), findsOneWidget);
+    expect(find.text('Send Group SMS'), findsOneWidget);
     expect(find.text('Call Alice Family'), findsOneWidget);
     expect(state.callHistory, isEmpty);
 

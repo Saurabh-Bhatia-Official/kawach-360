@@ -27,6 +27,8 @@
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>tel</string>
+		<string>sms</string>
+		<string>smsto</string>
 		<string>sip</string>
 		<string>sips</string>
 		<string>https</string>

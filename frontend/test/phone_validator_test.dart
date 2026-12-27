@@ -87,5 +87,21 @@ void main() {
       expect(invite, contains('https://meet.jit.si/kawach-family'));
       expect(invite, contains('Alice: +1 555 111 0001'));
     });
+
+    test('builds platform-specific group SMS URIs for Android and iOS', () {
+      final androidUri = service.buildGroupSmsUri(
+        phoneNumbers: ['+1 (555) 111-0001', '+1 555 222 0002'],
+        body: 'EMERGENCY — Kawach 360',
+        platform: 'ANDROID',
+      );
+      expect(androidUri, startsWith('sms:+15551110001,+15552220002?body='));
+
+      final iosUri = service.buildGroupSmsUri(
+        phoneNumbers: ['+1 (555) 111-0001', '+1 555 222 0002'],
+        body: 'EMERGENCY — Kawach 360',
+        platform: 'IOS',
+      );
+      expect(iosUri, startsWith('sms:/open?addresses=+15551110001,+15552220002&body='));
+    });
   });
 }

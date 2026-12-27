@@ -213,6 +213,39 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
     }
   }
 
+  Future<void> _sendGroupSms(
+    ContactCategory category,
+    List<Contact> queue,
+  ) async {
+    final state = context.read<AppState>();
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _callingInProgress = true);
+    try {
+      final outcome = await state.sendGroupSms(category, queue);
+      if (!mounted) return;
+      final ok = outcome.callStatus == 'HANDED_OFF' ||
+          outcome.callStatus == 'COMPLETED';
+      messenger.showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: ok ? AppTheme.callEmerald : AppTheme.warningAmber,
+          content: Text('${category.name} SMS — ${outcome.message}'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      messenger.showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppTheme.dangerRed,
+          content: Text('Could not open group SMS: $e'),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _callingInProgress = false);
+    }
+  }
+
   Future<void> _copyConferenceInvite(
     ContactCategory category,
     List<Contact> queue,
@@ -446,6 +479,13 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
                                   : 'Set Bridge & Enable',
                             ),
                           ),
+                          FilledButton.tonalIcon(
+                            onPressed: _callingInProgress || queue.isEmpty
+                                ? null
+                                : () => _sendGroupSms(activeCat, queue),
+                            icon: const Icon(Icons.sms_outlined, size: 18),
+                            label: const Text('Send Group SMS'),
+                          ),
                           if (hasLink)
                             OutlinedButton.icon(
                               onPressed: () =>
@@ -454,6 +494,17 @@ class _GroupCallScreenState extends State<GroupCallScreen> {
                               label: const Text('Copy Invite'),
                             ),
                         ],
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Note: Group SMS opens your Messages app with all group numbers pre-filled. '
+                        'Simultaneous voice calls use your conference bridge link (mobile OS restricts merging cellular calls silently).',
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
+                              fontSize: 11.5,
+                            ),
                       ),
                     ],
                   ),
