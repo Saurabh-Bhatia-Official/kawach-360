@@ -101,7 +101,17 @@ void main() {
         body: 'EMERGENCY — Kawach 360',
         platform: 'IOS',
       );
-      expect(iosUri, startsWith('sms:/open?addresses=+15551110001,+15552220002&body='));
+      expect(
+        iosUri,
+        startsWith('sms://open?addresses=+15551110001,+15552220002&body='),
+      );
+
+      final iosSingleUri = service.buildGroupSmsUri(
+        phoneNumbers: ['+1 (555) 111-0001'],
+        body: 'Want help!',
+        platform: 'IOS',
+      );
+      expect(iosSingleUri, startsWith('sms:+15551110001&body='));
     });
   });
 }

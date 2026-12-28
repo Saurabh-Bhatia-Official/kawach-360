@@ -229,7 +229,10 @@ class CallingService {
     final recipients = cleaned.join(',');
     final encodedBody = Uri.encodeComponent(body);
     if (platform.toUpperCase() == 'IOS') {
-      return 'sms:/open?addresses=$recipients&body=$encodedBody';
+      if (cleaned.length == 1) {
+        return 'sms:${cleaned.first}&body=$encodedBody';
+      }
+      return 'sms://open?addresses=$recipients&body=$encodedBody';
     }
     return 'sms:$recipients?body=$encodedBody';
   }
