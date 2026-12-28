@@ -59,7 +59,7 @@ class _CallHistoryScreenState extends State<CallHistoryScreen> {
                         onOpenSettings: widget.onOpenSettings,
                       ),
                       Text(
-                        'Call History',
+                        'Alert History',
                         style: Theme.of(context)
                             .textTheme
                             .headlineSmall
@@ -67,7 +67,7 @@ class _CallHistoryScreenState extends State<CallHistoryScreen> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        'Locally stored calling attempts. "HANDED OFF" means the dialer opened — completion is only recorded when confirmed.',
+                        'Locally stored emergency SMS alerts. "HANDED OFF" means the SMS composer opened.',
                         style: Theme.of(context).textTheme.bodySmall?.copyWith(
                               color: Theme.of(context)
                                   .colorScheme
@@ -105,10 +105,10 @@ class _CallHistoryScreenState extends State<CallHistoryScreen> {
                     child: EmptyStateCard(
                       icon: Icons.history_rounded,
                       title: state.callHistory.isEmpty
-                          ? 'No call history yet'
+                          ? 'No alert history yet'
                           : 'No matching history entries',
                       subtitle:
-                          'When you press Call on an individual contact, the attempt is logged locally with the calling platform and status.',
+                          'When you send an emergency group or individual SMS, it is logged locally here.',
                     ),
                   ),
                 )
@@ -129,7 +129,7 @@ class _CallHistoryScreenState extends State<CallHistoryScreen> {
                                 AppTheme.statusColor(entry.callStatus)
                                     .withValues(alpha: 0.12),
                             child: Icon(
-                              Icons.call_made_rounded,
+                              Icons.sms_outlined,
                               color: AppTheme.statusColor(entry.callStatus),
                               size: 20,
                             ),

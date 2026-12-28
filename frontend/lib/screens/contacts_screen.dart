@@ -144,7 +144,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                '${filtered.length} shown • instant offline search & individual calling',
+                                '${filtered.length} shown • instant offline search & emergency SMS',
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodySmall
@@ -168,11 +168,10 @@ class _ContactsScreenState extends State<ContactsScreen> {
                                 ),
                                 onPressed: () => widget.onStartGroupCall(
                                     categoryId: _selectedCategoryId),
-                                icon: const Icon(Icons.campaign_outlined,
-                                    size: 18),
+                                icon: const Icon(Icons.sms_outlined, size: 18),
                                 label: Text(_selectedCategoryId == null
-                                    ? 'Group Call'
-                                    : 'Call Category'),
+                                    ? 'Group SMS'
+                                    : 'Message Group'),
                               ),
                               FilledButton.icon(
                                 onPressed: widget.onAddContact,
@@ -401,7 +400,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                             onEdit: () => widget.onEditContact(filtered[i]),
                             onDelete: () => _deleteContact(filtered[i]),
                             onCall: () =>
-                                triggerSingleCall(context, filtered[i]),
+                                triggerSingleSms(context, filtered[i]),
                             onDragStateChanged: (dragging) =>
                                 setState(() => _isDraggingContact = dragging),
                           ),
@@ -421,7 +420,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                           onTap: () => widget.onOpenContact(filtered[i]),
                           onEdit: () => widget.onEditContact(filtered[i]),
                           onDelete: () => _deleteContact(filtered[i]),
-                          onCall: () => triggerSingleCall(context, filtered[i]),
+                          onCall: () => triggerSingleSms(context, filtered[i]),
                           onDragStateChanged: (dragging) =>
                               setState(() => _isDraggingContact = dragging),
                         ),
@@ -636,8 +635,8 @@ class _ContactCard extends StatelessWidget {
                             vertical: compact ? 8 : 10, horizontal: 12),
                       ),
                       onPressed: onCall,
-                      icon: const Icon(Icons.call_rounded, size: 17),
-                      label: const Text('Call'),
+                      icon: const Icon(Icons.sms_outlined, size: 17),
+                      label: const Text('SMS'),
                     ),
                   ),
                   const SizedBox(width: 8),

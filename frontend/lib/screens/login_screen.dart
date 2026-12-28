@@ -42,11 +42,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
-                      width: 150,
-                      height: 150,
+                      width: 210,
+                      height: 210,
                       child: Image.asset(
                         'assets/kawach_360_logo.png',
                         fit: BoxFit.contain,
+                        filterQuality: FilterQuality.high,
                         errorBuilder: (_, __, ___) => const Icon(
                           Icons.shield_rounded,
                           size: 64,
@@ -54,7 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Text(
                       'Kawach 360',
                       style: Theme.of(context)

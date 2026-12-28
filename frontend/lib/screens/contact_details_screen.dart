@@ -146,7 +146,7 @@ class ContactDetailsScreen extends StatelessWidget {
                         _PhoneRow(
                           label: 'Primary Phone Number',
                           number: contact.phoneNumber,
-                          onCall: () => triggerSingleCall(context, contact),
+                          onMessage: () => triggerSingleSms(context, contact),
                           onCopy: () =>
                               _copyNumber(context, contact.phoneNumber),
                         ),
@@ -156,7 +156,7 @@ class ContactDetailsScreen extends StatelessWidget {
                           _PhoneRow(
                             label: 'Alternative Phone Number',
                             number: contact.altPhoneNumber!,
-                            onCall: () => triggerSingleCall(
+                            onMessage: () => triggerSingleSms(
                               context,
                               contact,
                               useAlternativeNumber: true,
@@ -165,30 +165,6 @@ class ContactDetailsScreen extends StatelessWidget {
                                 _copyNumber(context, contact.altPhoneNumber!),
                           ),
                         ],
-                        const SizedBox(height: 14),
-                        Container(
-                          width: double.infinity,
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Theme.of(context)
-                                .colorScheme
-                                .primary
-                                .withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(10),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.info_outline_rounded, size: 18),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  'Calling method on ${state.currentPlatformCode}: ${AppTheme.formatMethodLabel(state.activeCallingMethod)}',
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
                         if (contact.address != null &&
                             contact.address!.isNotEmpty) ...[
                           const SizedBox(height: 18),
@@ -219,7 +195,7 @@ class ContactDetailsScreen extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
                         child: Text(
-                          'Call History for ${contact.name}',
+                          'Alert History for ${contact.name}',
                           style: Theme.of(context)
                               .textTheme
                               .titleMedium
@@ -230,7 +206,7 @@ class ContactDetailsScreen extends StatelessWidget {
                       if (history.isEmpty)
                         const Padding(
                           padding: EdgeInsets.all(20),
-                          child: Text('No calls logged for this contact yet.'),
+                          child: Text('No alerts sent to this contact yet.'),
                         )
                       else
                         for (int i = 0; i < history.length; i++) ...[
@@ -272,13 +248,13 @@ class ContactDetailsScreen extends StatelessWidget {
 class _PhoneRow extends StatelessWidget {
   final String label;
   final String number;
-  final VoidCallback onCall;
+  final VoidCallback onMessage;
   final VoidCallback onCopy;
 
   const _PhoneRow({
     required this.label,
     required this.number,
-    required this.onCall,
+    required this.onMessage,
     required this.onCopy,
   });
 
@@ -324,9 +300,9 @@ class _PhoneRow extends StatelessWidget {
                 backgroundColor: AppTheme.callEmerald,
                 foregroundColor: Colors.white,
               ),
-              onPressed: onCall,
-              icon: const Icon(Icons.call_rounded, size: 18),
-              label: const Text('Call'),
+              onPressed: onMessage,
+              icon: const Icon(Icons.sms_outlined, size: 18),
+              label: const Text('SMS'),
             ),
           ],
         ),

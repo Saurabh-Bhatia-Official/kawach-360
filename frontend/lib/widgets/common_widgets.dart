@@ -166,13 +166,13 @@ class EmptyStateCard extends StatelessWidget {
 class ContactQuickTile extends StatelessWidget {
   final Contact contact;
   final VoidCallback onTap;
-  final VoidCallback onCall;
+  final VoidCallback onMessage;
 
   const ContactQuickTile({
     super.key,
     required this.contact,
     required this.onTap,
-    required this.onCall,
+    required this.onMessage,
   });
 
   @override
@@ -211,9 +211,9 @@ class ContactQuickTile extends StatelessWidget {
           foregroundColor: Colors.white,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
-        onPressed: onCall,
-        icon: const Icon(Icons.call_rounded, size: 16),
-        label: const Text('Call'),
+        onPressed: onMessage,
+        icon: const Icon(Icons.sms_outlined, size: 16),
+        label: const Text('SMS'),
       ),
     );
   }

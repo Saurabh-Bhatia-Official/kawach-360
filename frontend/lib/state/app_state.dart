@@ -125,6 +125,7 @@ class AppState extends ChangeNotifier {
         'app.name': 'Kawach 360',
         'app.version': '2.0.0',
         'backend.sync_enabled': 'false',
+        'sms.default_message': 'Want help!',
         'calling.mobile_method': 'NATIVE_DIALER',
         'calling.desktop_method': 'TEL_LINK',
         'calling.web_method': 'TEL_LINK',
@@ -139,6 +140,10 @@ class AppState extends ChangeNotifier {
   }
 
   String get apiBaseUrl => api.baseUrl;
+  String get defaultEmergencyMessage {
+    final val = (settings['sms.default_message'] ?? '').trim();
+    return val.isEmpty ? 'Want help!' : val;
+  }
   bool get backendSyncEnabled =>
       (settings['backend.sync_enabled'] ?? 'false').toLowerCase() == 'true';
   bool get confirmBeforeCall =>
@@ -992,17 +997,16 @@ class AppState extends ChangeNotifier {
   }
 
   /// Opens the native SMS composer pre-filled with every contact number in the
-  /// group and an emergency alert message (including the conference link if set).
+  /// group and the user's emergency message (defaults to "Want help!").
   Future<CallOutcome> sendGroupSms(
     ContactCategory category,
-    List<Contact> members,
-  ) async {
+    List<Contact> members, {
+    String? customMessage,
+  }) async {
     final platform = currentPlatformCode;
     final phoneNumbers = members.map((c) => c.phoneNumber).toList();
-    final confLink = (category.conferenceLink ?? '').trim();
-    final body = confLink.isNotEmpty
-        ? 'EMERGENCY (${category.name}) — Kawach 360. Please contact me immediately or join the group call bridge: $confLink'
-        : 'EMERGENCY (${category.name}) — Kawach 360. Please contact me immediately.';
+    final trimmed = (customMessage ?? '').trim();
+    final body = trimmed.isEmpty ? defaultEmergencyMessage : trimmed;
 
     final launchResult = await callingService.launchGroupSms(
       phoneNumbers: phoneNumbers,
@@ -1012,7 +1016,7 @@ class AppState extends ChangeNotifier {
 
     final label = '${category.name} (Group SMS)';
     final notes =
-        'Group SMS to ${members.length} recipient(s) • ${launchResult.message}';
+        'Message: "$body" • ${members.length} recipient(s) • ${launchResult.message}';
     int? historyId;
 
     if (backendOnline && members.isNotEmpty) {
@@ -1058,6 +1062,81 @@ class AppState extends ChangeNotifier {
       message: launchResult.message,
       dialUri: callingService.buildGroupSmsUri(
         phoneNumbers: phoneNumbers,
+        body: body,
+        platform: platform,
+      ),
+    );
+  }
+
+  /// Opens the native SMS composer for one individual contact with the
+  /// default or custom emergency message.
+  Future<CallOutcome> sendSingleSms(
+    Contact contact, {
+    bool useAlternativeNumber = false,
+    String? customMessage,
+  }) async {
+    final targetNumber =
+        useAlternativeNumber ? contact.altPhoneNumber : contact.phoneNumber;
+    if (targetNumber == null || targetNumber.trim().isEmpty) {
+      throw const ApiException(
+          400, 'Selected phone number is not available.');
+    }
+    final platform = currentPlatformCode;
+    final trimmed = (customMessage ?? '').trim();
+    final body = trimmed.isEmpty ? defaultEmergencyMessage : trimmed;
+    final launchResult = await callingService.launchGroupSms(
+      phoneNumbers: [targetNumber],
+      body: body,
+      platform: platform,
+    );
+
+    final notes = 'Message: "$body" • ${launchResult.message}';
+    int? historyId;
+    if (backendOnline) {
+      try {
+        final logged = await api.recordCallHistory(
+          contactId: contact.id,
+          contactName: contact.name,
+          phoneNumber: targetNumber,
+          platform: platform,
+          callingMethod: 'MANUAL_COPY',
+          callStatus: launchResult.status,
+          notes: notes,
+        );
+        historyId = logged.id;
+      } catch (_) {}
+      await refreshAll();
+    } else {
+      historyId = _nextLocalCallId++;
+      callHistory = [
+        CallHistoryEntry(
+          id: historyId,
+          contactId: contact.id,
+          contactName: contact.name,
+          phoneNumber: targetNumber,
+          calledAt: DateTime.now(),
+          platform: platform,
+          callingMethod: 'MANUAL_COPY',
+          callStatus: launchResult.status,
+          notes: notes,
+        ),
+        ...callHistory,
+      ];
+      _recomputeLocalDashboard();
+      await _persistToLocalDatabase();
+      notifyListeners();
+    }
+
+    return CallOutcome(
+      callHistoryId: historyId,
+      phoneNumber: targetNumber,
+      contactName: contact.name,
+      platform: platform,
+      callingMethod: 'SMS',
+      callStatus: launchResult.status,
+      message: launchResult.message,
+      dialUri: callingService.buildGroupSmsUri(
+        phoneNumbers: [targetNumber],
         body: body,
         platform: platform,
       ),

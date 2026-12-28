@@ -4,6 +4,46 @@ import '../models/models.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 
+/// Shared helper to open the native SMS composer for ONE contact using the
+/// user's default or custom emergency message.
+Future<void> triggerSingleSms(
+  BuildContext context,
+  Contact contact, {
+  bool useAlternativeNumber = false,
+  String? customMessage,
+}) async {
+  final state = context.read<AppState>();
+  final messenger = ScaffoldMessenger.of(context);
+  final number =
+      useAlternativeNumber ? contact.altPhoneNumber : contact.phoneNumber;
+  if (number == null || number.trim().isEmpty) return;
+
+  try {
+    final outcome = await state.sendSingleSms(
+      contact,
+      useAlternativeNumber: useAlternativeNumber,
+      customMessage: customMessage,
+    );
+    final ok = outcome.callStatus == 'HANDED_OFF' ||
+        outcome.callStatus == 'COMPLETED';
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: ok ? AppTheme.callEmerald : AppTheme.warningAmber,
+        content: Text('${contact.name} ($number) — ${outcome.message}'),
+      ),
+    );
+  } catch (e) {
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppTheme.dangerRed,
+        content: Text('Could not open SMS composer: $e'),
+      ),
+    );
+  }
+}
+
 /// Shared helper to initiate ONE individual call with optional confirmation dialog
 /// and clear result feedback.
 Future<void> triggerSingleCall(

@@ -16,7 +16,7 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen> {
   late TextEditingController _apiUrlController;
   late TextEditingController _apiKeyController;
-  late TextEditingController _sipPrefixController;
+  late TextEditingController _defaultMsgController;
   bool _testing = false;
   String? _connectionFeedback;
   bool _connectionOk = false;
@@ -27,15 +27,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final state = context.read<AppState>();
     _apiUrlController = TextEditingController(text: state.apiBaseUrl);
     _apiKeyController = TextEditingController(text: state.api.apiKey);
-    _sipPrefixController =
-        TextEditingController(text: state.settings['calling.sip_prefix'] ?? 'sip:');
+    _defaultMsgController =
+        TextEditingController(text: state.defaultEmergencyMessage);
   }
 
   @override
   void dispose() {
     _apiUrlController.dispose();
     _apiKeyController.dispose();
-    _sipPrefixController.dispose();
+    _defaultMsgController.dispose();
     super.dispose();
   }
 
@@ -325,7 +325,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              // Calling Method Configuration
+              // Emergency Message Settings
               Card(
                 child: Padding(
                   padding: const EdgeInsets.all(20),
@@ -333,117 +333,38 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const _SectionHeader(
-                        icon: Icons.call_outlined,
-                        title: 'Calling Method Configuration',
-                      ),
-                      const SizedBox(height: 14),
-                      DropdownButtonFormField<String>(
-                        initialValue:
-                            settings['calling.mobile_method'] ?? 'NATIVE_DIALER',
-                        decoration:
-                            const InputDecoration(labelText: 'Mobile (Android / iOS)'),
-                        items: const [
-                          DropdownMenuItem(
-                              value: 'NATIVE_DIALER',
-                              child: Text('Native Phone Dialer (recommended)')),
-                          DropdownMenuItem(
-                              value: 'TEL_LINK', child: Text('Telephone Link (tel:)')),
-                          DropdownMenuItem(
-                              value: 'SIP_URI', child: Text('SIP / VoIP URI')),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) {
-                            state.updateSettings({'calling.mobile_method': v});
-                          }
-                        },
+                        icon: Icons.sms_outlined,
+                        title: 'Default Emergency Message',
                       ),
                       const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
-                        initialValue:
-                            settings['calling.desktop_method'] ?? 'TEL_LINK',
+                      TextField(
+                        controller: _defaultMsgController,
+                        maxLines: 3,
                         decoration: const InputDecoration(
-                            labelText: 'Desktop (Windows / macOS / Linux)'),
-                        items: const [
-                          DropdownMenuItem(
-                              value: 'TEL_LINK',
-                              child: Text('OS Default Calling App (tel:)')),
-                          DropdownMenuItem(
-                              value: 'SIP_URI',
-                              child: Text('SIP / VoIP Client (sip:)')),
-                          DropdownMenuItem(
-                              value: 'VOIP_APP', child: Text('VoIP App Handoff')),
-                          DropdownMenuItem(
-                              value: 'MANUAL_COPY',
-                              child: Text('Copy Number Only')),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) {
-                            state.updateSettings({'calling.desktop_method': v});
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      DropdownButtonFormField<String>(
-                        initialValue:
-                            settings['calling.web_method'] ?? 'TEL_LINK',
-                        decoration:
-                            const InputDecoration(labelText: 'Web Browser'),
-                        items: const [
-                          DropdownMenuItem(
-                              value: 'TEL_LINK',
-                              child: Text('Telephone Link (tel:)')),
-                          DropdownMenuItem(
-                              value: 'SIP_URI', child: Text('SIP / VoIP URI')),
-                          DropdownMenuItem(
-                              value: 'MANUAL_COPY',
-                              child: Text('Copy Number Only')),
-                        ],
-                        onChanged: (v) {
-                          if (v != null) {
-                            state.updateSettings({'calling.web_method': v});
-                          }
-                        },
-                      ),
-                      const SizedBox(height: 12),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: _sipPrefixController,
-                              decoration: const InputDecoration(
-                                labelText: 'SIP URI Prefix',
-                                hintText: 'sip:',
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          OutlinedButton(
-                            onPressed: () {
-                              state.updateSettings({
-                                'calling.sip_prefix':
-                                    _sipPrefixController.text.trim().isEmpty
-                                        ? 'sip:'
-                                        : _sipPrefixController.text.trim(),
-                              });
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                    content: Text('SIP prefix updated.')),
-                              );
-                            },
-                            child: const Text('Save'),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      SwitchListTile(
-                        contentPadding: EdgeInsets.zero,
-                        value: state.confirmBeforeCall,
-                        onChanged: (v) => state.updateSettings(
-                            {'calling.confirm_before_call': '$v'}),
-                        title: const Text('Confirm before placing each call'),
-                        subtitle: const Text(
-                          'Recommended to prevent accidental individual calls.',
+                          labelText: 'Default SMS Message',
+                          hintText: 'Want help!',
+                          helperText:
+                              'Pre-filled when opening Group Alert or individual SMS. You can also customize before sending.',
                         ),
+                      ),
+                      const SizedBox(height: 12),
+                      FilledButton.icon(
+                        onPressed: () {
+                          final msg = _defaultMsgController.text.trim().isEmpty
+                              ? 'Want help!'
+                              : _defaultMsgController.text.trim();
+                          _defaultMsgController.text = msg;
+                          state.updateSettings({'sms.default_message': msg});
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              behavior: SnackBarBehavior.floating,
+                              content:
+                                  Text('Default emergency message saved.'),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.save_outlined, size: 18),
+                        label: const Text('Save Default Message'),
                       ),
                     ],
                   ),
@@ -715,6 +636,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       const _SectionHeader(
                         icon: Icons.info_outline_rounded,
                         title: 'Application Information',
+                      ),
+                      const SizedBox(height: 12),
+                      Center(
+                        child: Container(
+                          color: Colors.white,
+                          padding: const EdgeInsets.all(10),
+                          child: Image.asset(
+                            'assets/kawach_360_logo.png',
+                            width: 160,
+                            height: 160,
+                            fit: BoxFit.contain,
+                            filterQuality: FilterQuality.high,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: 10),
                       const Text(

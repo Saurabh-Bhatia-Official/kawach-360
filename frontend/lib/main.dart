@@ -70,7 +70,7 @@ class _AppEntryGateState extends State<_AppEntryGate> {
   void initState() {
     super.initState();
     if (widget.showSplash) {
-      Future<void>.delayed(const Duration(milliseconds: 850), () {
+      Future<void>.delayed(const Duration(milliseconds: 1200), () {
         if (mounted) setState(() => _splashDone = true);
       });
     }
@@ -171,14 +171,14 @@ class _MainShellState extends State<MainShell> {
         label: 'Contacts',
       ),
       NavigationDestination(
-        icon: Icon(Icons.phone_in_talk_outlined),
-        selectedIcon: Icon(Icons.phone_in_talk_rounded),
-        label: 'Group Call',
+        icon: Icon(Icons.sms_outlined),
+        selectedIcon: Icon(Icons.sms_rounded),
+        label: 'Group Alert',
       ),
       NavigationDestination(
         icon: Icon(Icons.history_outlined),
         selectedIcon: Icon(Icons.history_rounded),
-        label: 'History',
+        label: 'Alerts',
       ),
       NavigationDestination(
         icon: Icon(Icons.settings_outlined),
@@ -236,52 +236,27 @@ class _MainShellState extends State<MainShell> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(18, 20, 18, 20),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            padding: const EdgeInsets.all(2),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppTheme.borderLight),
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(8),
-                              child: Image.asset(
-                                'assets/kawach_360_icon.png',
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Icon(
-                                  Icons.shield_rounded,
-                                  color: AppTheme.primaryNavy,
-                                  size: 20,
-                                ),
-                              ),
+                    Container(
+                      width: double.infinity,
+                      color: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 16),
+                      child: Center(
+                        child: Image.asset(
+                          'assets/kawach_360_logo.png',
+                          width: 148,
+                          height: 148,
+                          fit: BoxFit.contain,
+                          filterQuality: FilterQuality.high,
+                          errorBuilder: (_, __, ___) => const Text(
+                            'Kawach 360',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 18,
+                              color: AppTheme.primaryNavy,
                             ),
                           ),
-                          const SizedBox(width: 10),
-                          const Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Kawach 360',
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 16,
-                                  ),
-                                ),
-                                Text(
-                                  'Emergency Contacts',
-                                  style: TextStyle(fontSize: 11),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                     const Divider(height: 1),
@@ -301,16 +276,16 @@ class _MainShellState extends State<MainShell> {
                       onTap: () => setState(() => _selectedIndex = 1),
                     ),
                     _RailItem(
-                      icon: Icons.phone_in_talk_outlined,
-                      selectedIcon: Icons.phone_in_talk_rounded,
-                      label: 'Group Call',
+                      icon: Icons.sms_outlined,
+                      selectedIcon: Icons.sms_rounded,
+                      label: 'Group Alert',
                       selected: _selectedIndex == 2,
                       onTap: () => setState(() => _selectedIndex = 2),
                     ),
                     _RailItem(
                       icon: Icons.history_outlined,
                       selectedIcon: Icons.history_rounded,
-                      label: 'Call History',
+                      label: 'Alert History',
                       selected: _selectedIndex == 3,
                       onTap: () => setState(() => _selectedIndex = 3),
                     ),

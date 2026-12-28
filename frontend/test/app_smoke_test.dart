@@ -24,7 +24,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No emergency contacts saved yet'), findsOneWidget);
 
-    // Add a contact through AppState and verify card + Call button appear
+    // Add a contact through AppState and verify card + SMS button appear (no Call button)
     await state.addContact(const ContactFormInput(
       name: 'Trusted Neighbor',
       phoneNumber: '+1 555 234 5678',
@@ -33,22 +33,26 @@ void main() {
     ));
     await tester.pumpAndSettle();
     expect(find.text('Trusted Neighbor'), findsOneWidget);
-    expect(find.text('Call'), findsOneWidget);
+    expect(find.text('SMS'), findsOneWidget);
+    expect(find.text('Call'), findsNothing);
 
-    // Navigate to top-level Group Call tab (starts at clean group picker)
-    await tester.tap(find.byIcon(Icons.phone_in_talk_outlined));
+    // Navigate to top-level Group Alert tab (starts at clean group picker)
+    await tester.tap(find.descendant(
+      of: find.byType(NavigationBar),
+      matching: find.byIcon(Icons.sms_outlined),
+    ));
     await tester.pumpAndSettle();
     expect(find.text('Neighbors'), findsOneWidget);
     await tester.tap(find.text('Neighbors'));
     await tester.pumpAndSettle();
     expect(find.text('Neighbors'), findsOneWidget);
-    expect(find.text('Call Trusted Neighbor'), findsOneWidget);
+    expect(find.text('Send Group SMS (1)'), findsOneWidget);
     expect(find.text('Police & Security'), findsNothing);
 
-    // Navigate to Call History
+    // Navigate to Alert History
     await tester.tap(find.byIcon(Icons.history_outlined));
     await tester.pumpAndSettle();
-    expect(find.text('No call history yet'), findsOneWidget);
+    expect(find.text('No alert history yet'), findsOneWidget);
 
     // Navigate to Settings
     await tester.tap(find.byIcon(Icons.settings_outlined));

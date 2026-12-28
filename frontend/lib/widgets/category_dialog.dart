@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/models.dart';
-import '../services/calling_service.dart';
 import '../state/app_state.dart';
 import '../theme/app_theme.dart';
 
@@ -40,10 +39,8 @@ class _CategoryDialog extends StatefulWidget {
 class _CategoryDialogState extends State<_CategoryDialog> {
   late final TextEditingController _nameController;
   late final TextEditingController _descController;
-  late final TextEditingController _conferenceController;
   late String _selectedColor;
   String? _errorText;
-  String? _linkErrorText;
   bool _saving = false;
 
   bool get _isEditing => widget.existing != null;
@@ -54,8 +51,6 @@ class _CategoryDialogState extends State<_CategoryDialog> {
     _nameController = TextEditingController(text: widget.existing?.name ?? '');
     _descController =
         TextEditingController(text: widget.existing?.description ?? '');
-    _conferenceController =
-        TextEditingController(text: widget.existing?.conferenceLink ?? '');
     _selectedColor = widget.existing?.colorHex ?? _categoryColors.first;
   }
 
@@ -63,25 +58,18 @@ class _CategoryDialogState extends State<_CategoryDialog> {
   void dispose() {
     _nameController.dispose();
     _descController.dispose();
-    _conferenceController.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     final name = _nameController.text.trim();
-    final confLink = _conferenceController.text.trim();
-    final linkErr = CallingService.validateConferenceLink(confLink);
-    if (name.isEmpty || linkErr != null) {
-      setState(() {
-        _errorText = name.isEmpty ? 'Group name is required.' : null;
-        _linkErrorText = linkErr;
-      });
+    if (name.isEmpty) {
+      setState(() => _errorText = 'Group name is required.');
       return;
     }
     setState(() {
       _saving = true;
       _errorText = null;
-      _linkErrorText = null;
     });
     try {
       final state = context.read<AppState>();
@@ -91,13 +79,11 @@ class _CategoryDialogState extends State<_CategoryDialog> {
               name: name,
               description: _descController.text,
               colorHex: _selectedColor,
-              conferenceLink: confLink.isEmpty ? null : confLink,
             )
           : await state.addCategory(
               name,
               _descController.text,
               _selectedColor,
-              conferenceLink: confLink.isEmpty ? null : confLink,
             );
       if (mounted) Navigator.of(context).pop(saved);
     } catch (e) {
@@ -133,22 +119,9 @@ class _CategoryDialogState extends State<_CategoryDialog> {
             TextField(
               controller: _descController,
               maxLines: 2,
-              textInputAction: TextInputAction.next,
               decoration: const InputDecoration(
                 labelText: 'Description (optional)',
                 hintText: 'Who belongs in this emergency group?',
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _conferenceController,
-              keyboardType: TextInputType.url,
-              decoration: InputDecoration(
-                labelText: 'Conference Bridge / Room Link (optional)',
-                hintText: 'https://meet.jit.si/kawach-family or sip:conf@pbx',
-                helperText: 'Enables 1-click conference join + invite copy.',
-                errorText: _linkErrorText,
-                prefixIcon: const Icon(Icons.groups_rounded),
               ),
             ),
             const SizedBox(height: 14),

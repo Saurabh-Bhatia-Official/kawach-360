@@ -83,7 +83,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Quick emergency access — one tap to call any saved contact or group.',
+                          'Quick emergency alerts — send a group SMS with one tap.',
                           style: Theme.of(context)
                               .textTheme
                               .bodySmall
@@ -105,9 +105,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             foregroundColor: Colors.white,
                           ),
                           onPressed: () => widget.onStartGroupCall(),
-                          icon: const Icon(Icons.phone_in_talk_rounded,
-                              size: 18),
-                          label: const Text('Emergency Group Call'),
+                          icon: const Icon(Icons.sms_outlined, size: 18),
+                          label: const Text('Send Group SMS'),
                         ),
                         OutlinedButton.icon(
                           onPressed: widget.onAddContact,
@@ -154,7 +153,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   contact: quickMatches[i],
                                   onTap: () =>
                                       widget.onOpenContact(quickMatches[i]),
-                                  onCall: () => triggerSingleCall(
+                                  onMessage: () => triggerSingleSms(
                                       context, quickMatches[i]),
                                 ),
                                 if (i < quickMatches.length - 1)
@@ -199,9 +198,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         SizedBox(
                           width: width,
                           child: _StatCard(
-                            label: 'Logged Call Attempts',
+                            label: 'Sent Alerts',
                             value: '${summary?.totalCalls ?? 0}',
-                            icon: Icons.history_rounded,
+                            icon: Icons.sms_outlined,
                             color: AppTheme.callEmerald,
                             onTap: widget.onViewHistory,
                           ),
@@ -222,7 +221,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             Text(
-                              'Emergency Group Call by Category',
+                              'Group Emergency SMS by Category',
                               style: Theme.of(context)
                                   .textTheme
                                   .titleMedium
@@ -230,8 +229,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             ),
                             TextButton.icon(
                               onPressed: () => widget.onStartGroupCall(),
-                              icon: const Icon(Icons.phone_in_talk_rounded,
-                                  size: 16),
+                              icon: const Icon(Icons.sms_outlined, size: 16),
                               label: const Text('Open'),
                             ),
                           ],
@@ -239,7 +237,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         const SizedBox(height: 10),
                         if (summary == null || summary.categorySummary.isEmpty)
                           Text(
-                            'Categories appear here once you manually add contacts. Tap any category to launch a step-by-step group call session.',
+                            'Categories appear here once you manually add contacts. Tap any category to send a group SMS alert.',
                             style: Theme.of(context)
                                 .textTheme
                                 .bodyMedium
@@ -262,7 +260,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                             AppTheme.parseHex(item.colorHex),
                                       ),
                                       label: Text(
-                                          '${item.categoryName} (${item.count}) • Call Group'),
+                                          '${item.categoryName} (${item.count}) • Send SMS'),
                                       onPressed: () => widget.onStartGroupCall(
                                           categoryId: item.categoryId),
                                     ))
@@ -349,7 +347,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ContactQuickTile(
               contact: shown[i],
               onTap: () => widget.onOpenContact(shown[i]),
-              onCall: () => triggerSingleCall(context, shown[i]),
+              onMessage: () => triggerSingleSms(context, shown[i]),
             ),
             if (i < shown.length - 1) const Divider(height: 1),
           ],
@@ -394,7 +392,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ContactQuickTile(
                 contact: items[i],
                 onTap: () => widget.onOpenContact(items[i]),
-                onCall: () => triggerSingleCall(context, items[i]),
+                onMessage: () => triggerSingleSms(context, items[i]),
               ),
               if (i < items.length - 1) const Divider(height: 1),
             ],
@@ -419,7 +417,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Recently Called',
+                  'Recent Alerts',
                   style: Theme.of(context)
                       .textTheme
                       .titleMedium
@@ -436,7 +434,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           if (items.isEmpty)
             const Padding(
               padding: EdgeInsets.all(20),
-              child: Text('No call attempts logged yet.'),
+              child: Text('No alerts sent yet.'),
             )
           else
             for (int i = 0; i < items.length; i++) ...[
