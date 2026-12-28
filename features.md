@@ -44,4 +44,4 @@
 - Compact Contact Card Layout Option
 - Performance Diagnostics Panel (Startup, Load, Search & DB Size)
 - Multi-Platform Flutter Builds (Android, iOS, Web, Windows, macOS, Linux)
-- Master-Only GitHub Actions CI/CD Release Pipeline (Android APK, Unsigned iOS IPA, Windows ZIP)
+- Master-Only GitHub Actions CI/CD Release Pipeline (Android APK, Windows ZIP)

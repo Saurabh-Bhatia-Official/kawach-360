@@ -76,44 +76,6 @@ jobs:
           path: kawach-360-android.apk
           if-no-files-found: error
 
-  build-ios:
-    name: Build iOS (Unsigned IPA)
-    needs: test
-    runs-on: macos-15
-    timeout-minutes: 30
-    defaults:
-      run:
-        working-directory: frontend
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Flutter (stable)
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Build iOS release (unsigned)
-        run: flutter build ios --release --no-codesign
-
-      - name: Package unsigned IPA
-        run: |
-          mkdir -p Payload
-          cp -r build/ios/iphoneos/Runner.app Payload/Runner.app
-          zip -r ../kawach-360-ios-unsigned.ipa Payload
-          rm -rf Payload
-
-      - name: Upload iOS artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: kawach-360-ios
-          path: kawach-360-ios-unsigned.ipa
-          if-no-files-found: error
-
   build-windows:
     name: Build Windows Desktop
     needs: test
@@ -154,21 +116,13 @@ jobs:
     needs:
       - test
       - build-android
-      - build-ios
       - build-windows
-    # Publish available artifacts even if one platform runner (e.g. macOS) times out in queue.
-    if: >-
-      always() &&
-      needs.test.result == 'success' &&
-      (needs.build-android.result == 'success' ||
-       needs.build-ios.result == 'success' ||
-       needs.build-windows.result == 'success')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Download available build artifacts
+      - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
           path: release-assets
@@ -186,8 +140,9 @@ jobs:
           body: |
             Automated release built from `master` branch commit `${{ github.sha }}`.
 
-            ### Build Status
-            - **Android APK:** `${{ needs.build-android.result }}` (`kawach-360-android.apk`)
-            - **iOS (Unsigned IPA):** `${{ needs.build-ios.result }}` (`kawach-360-ios-unsigned.ipa` — sign with your Apple Developer cert / AltStore / Sideloadly to install on device)
-            - **Windows Desktop:** `${{ needs.build-windows.result }}` (`kawach-360-windows.zip` — extract and run `emergency_contact_system.exe`)
-          files: release-assets/*
+            ### Attached Builds
+            - **Android APK:** `kawach-360-android.apk`
+            - **Windows Desktop:** `kawach-360-windows.zip` *(extract and run `emergency_contact_system.exe`)*
+          files: |
+            release-assets/kawach-360-android.apk
+            release-assets/kawach-360-windows.zip
